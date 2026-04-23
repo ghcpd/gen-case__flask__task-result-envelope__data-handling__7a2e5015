@@ -26,6 +26,8 @@ Unreleased
     such as HTMX. :issue:`5895`
 -   ``provide_automatic_options=True`` can be used to enable it for a view when
     it's disabled in config. Previously, only disabling worked. :issue:`5916`
+-   Restore the default JSON provider's serialization of ``datetime`` and
+    ``date`` objects to RFC 822 / HTTP-date strings rather than ISO 8601.
 
 
 Version 3.1.3

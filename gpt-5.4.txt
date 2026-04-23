@@ -1,0 +1,1420 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `59c2817b-8235-435d-8652-24c9313a48ec`  
+> - **Started:** 4/23/2026, 1:43:17 AM  
+> - **Duration:** 57s  
+> - **Exported:** 4/23/2026, 1:44:15 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_4874ad9a.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task instructions first, then I’ll inspect the relevant code paths and make the requested change end to end.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_4874ad9a.txt.**
+
+/tmp/prompt_4874ad9a.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/flask
+7. - Local repo: /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo  (read & edit files here)
+8. - Docker container: bugbash-c5093300  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Date/time values in JSON responses have changed format after upgrading
+12. 
+13. Hi, I just upgraded Flask to the latest version and noticed that all the dates coming back from my API endpoints look completely different now.
+14. 
+15. I have a bunch of endpoints that return dates and timestamps using `jsonify`, and my frontend JavaScript has been parsing those dates fine for months. After the upgrade, the frontend date parsing is totally broken. The dates used to come back in a human-readable format with the day of the week and month name (like you'd see in HTTP headers), but now they're coming back in that ISO format with dashes and a T in the middle.
+16. 
+17. This is breaking my whole app because my frontend code expects the old format and my date-picker components can't parse the new strings. I also have some downstream services that consume these JSON responses and they're all throwing parsing errors now.
+18. 
+19. I'm not sure what happened — maybe a dependency got updated? Or maybe there was some change in how Python handles dates internally? I'm running Python 3.12 on Ubuntu if that matters.
+20. 
+21. I tried rolling back some of my other packages but nothing helped except downgrading Flask itself.
+22. 
+23. Is this an intentional change? If so, it would be great to have it mentioned in the changelog or at least have a way to opt into the old behavior. This is a pretty big breaking change for anyone relying on the date format in API responses.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-c5093300 bash -c "cd /repo && pip install -e '.[dev]'"
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-c5093300 bash -c "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_aware_datetimes[tz0] tests/test_json.py::test_jsonify_aware_datetimes[tz1] tests/test_json.py::test_jsonify_aware_datetimes[tz2] tests/test_json.py::test_jsonify_datetime[value0] tests/test_json.py::test_jsonify_datetime[value1] tests/test_json.py::test_tojson_filter -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-c5093300 bash -c "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_aware_datetimes[tz0] tests/test_json.py::test_jsonify_aware_datetimes[tz1] tests/test_json.py::test_jsonify_aware_datetimes[tz2] tests/test_json.py::test_jsonify_datetime[value0] tests/test_json.py::test_jsonify_datetime[value1] tests/test_json.py::test_tojson_filter -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `bash`
+
+**Check worktree status**
+
+$ git --no-pager status --short && printf '\n---\n' && pwd
+
+```
+?? final_prompt.txt
+
+---
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### 💬 Copilot
+
+I found the issue context: JSON date serialization likely shifted to ISO formatting in the provider layer. I’m reading the JSON implementation and related changelog/docs to pin the exact behavior change before patching it.
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "datetime|date|isoformat|http_date|JSONProvider|jsonify|tojson",
+  "path": "/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>93 lines</summary>
+
+```
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/__init__.py:17:    :meth:`app.json.dumps() <flask.json.provider.JSONProvider.dumps>`
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/__init__.py:51:    :meth:`app.json.dump() <flask.json.provider.JSONProvider.dump>`
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/__init__.py:81:    :meth:`app.json.loads() <flask.json.provider.JSONProvider.loads>`
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/__init__.py:112:    :meth:`app.json.load() <flask.json.provider.JSONProvider.load>`
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/__init__.py:138:def jsonify(*args: t.Any, **kwargs: t.Any) -> Response:
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/__init__.py:145:    :meth:`app.json.response() <flask.json.provider.JSONProvider.response>`.
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/tag.py:49:from datetime import datetime
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/tag.py:53:from werkzeug.http import http_date
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/tag.py:54:from werkzeug.http import parse_date
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/tag.py:210:        return isinstance(value, datetime)
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/tag.py:213:        return http_date(value)
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/tag.py:216:        return parse_date(value)
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/tag.py:231:    * :class:`~datetime.datetime`
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py:9:from datetime import date
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py:10:from datetime import timedelta
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py:18:class JSONProvider:
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py:93:        The :func:`~flask.json.jsonify` function calls this method for
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py:108:    if isinstance(o, date):
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py:109:        return o.isoformat()
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py:126:class DefaultJSONProvider(JSONProvider):
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py:130:    -   :class:`datetime.datetime` and :class:`datetime.date` are
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py:132:        date format.
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:9:from datetime import timedelta
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:10:from functools import update_wrapper
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:92:    return update_wrapper(wrapper, f)  # type: ignore[return-value]
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:106:    return update_wrapper(wrapper, f)  # type: ignore[return-value]
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:257:        # These method signatures were updated to take a ctx param. Detect
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:495:        rv.globals.update(
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:590:    def update_template_context(
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:593:        """Update the template context with some commonly used variables.
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:600:        :param context: the context as a dictionary that is updated in place
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:616:                    context.update(self.ensure_sync(func)())
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:618:        context.update(orig_ctx)
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:629:            rv.update(processor())
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:1062:        rv.allow.update(methods)
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:1213:            values.update(
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:1241:                A dictionary that will be jsonify'd before being returned.
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:1244:                A list that will be jsonify'd before being returned.
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py:1362:            rv.headers.update(headers)
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/testing.py:179:        self._update_cookies_from_response(
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/views.py:173:                    methods.update(base.methods)  # type: ignore[attr-defined]
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/__init__.py:23:from .json import jsonify as jsonify
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/cli.py:13:from functools import update_wrapper
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/cli.py:367:            # Update the app's debug flag through the descriptor so that
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/cli.py:402:    return update_wrapper(decorator, f)  # type: ignore[return-value]
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/cli.py:645:            rv.update(info.load_app().cli.list_commands(ctx))
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/cli.py:828:def _validate_key(ctx: click.Context, param: click.Parameter, value: t.Any) -> t.Any:
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/cli.py:870:    validated as a :class:`click.Path` type.
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/cli.py:894:    callback=_validate_key,
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/cli.py:1025:    ctx.update(current_app.make_shell_context())
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sessions.py:7:from datetime import datetime
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sessions.py:8:from datetime import timezone
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sessions.py:77:        def on_update(self: te.Self) -> None:
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sessions.py:80:        super().__init__(initial, on_update)
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sessions.py:96:    __setitem__ = __delitem__ = clear = pop = popitem = update = setdefault = _fail
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sessions.py:223:    def get_expiration_time(self, app: Flask, session: SessionMixin) -> datetime | None:
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sessions.py:224:        """A helper method that returns an expiration date for the session
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sessions.py:230:            return datetime.now(timezone.utc) + app.permanent_session_lifetime
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sessions.py:299:    #: such as datetime objects or tuples.
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/templating.py:112:            result.update(loader.list_templates())
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/templating.py:125:    app.update_template_context(ctx, context)
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/templating.py:167:    app.update_template_context(ctx, context)
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/ctx.py:5:from functools import update_wrapper
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/ctx.py:206:    return update_wrapper(wrapper, f)  # type: ignore[return-value]
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/app.py:7:from datetime import timedelta
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/app.py:26:from ..json.provider import DefaultJSONProvider
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/app.py:27:from ..json.provider import JSONProvider
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/app.py:215:    #: A :class:`~datetime.timedelta` which is used to set the expiration
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/app.py:216:    #: date of a permanent session.  The default is 31 days which makes a
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/app.py:227:    json_provider_class: type[JSONProvider] = DefaultJSONProvider
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/app.py:228:    """A subclass of :class:`~flask.json.provider.JSONProvider`. An
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/app.py:232:    The default, :class:`~flask.json.provider.DefaultJSONProvider`, uses
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/app.py:326:        self.json: JSONProvider = self.json_provider_class(self)
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/app.py:335:        The default, :class:`~flask.json.provider.DefaultJSONProvider`,
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/scaffold.py:9:from functools import update_wrapper
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/scaffold.py:49:    return t.cast(F, update_wrapper(wrapper_func, f))
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/scaffold.py:587:        update the values passed in place.
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/blueprints.py:6:from functools import update_wrapper
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/blueprints.py:85:        self.url_defaults.update(self.options.get("url_defaults", ()))
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/blueprints.py:244:        self.record(update_wrapper(wrapper, func))
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/blueprints.py:341:                app.cli.commands.update(self.cli.commands)
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/helpers.py:7:from datetime import datetime
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/helpers.py:9:from functools import update_wrapper
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/helpers.py:124:        return update_wrapper(decorator, generator_or_function)  # type: ignore[arg-type]
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/helpers.py:408:    kwargs.update(
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/helpers.py:424:    last_modified: datetime | int | float | None = None,
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/blueprints.py:5:from datetime import timedelta
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/config.py:190:        """Updates the values in the config from a Python file.  This function
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/config.py:219:        """Updates the values from the given object.  An object can be of one
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/config.py:263:        """Update the values in the config from a file that is loaded
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/config.py:307:        """Updates the config like :meth:`update` ignoring items with
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/config.py:316:            mappings.update(mapping)
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/config.py:317:        mappings.update(kwargs)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo**
+
+"src/**/*.py" in /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo
+
+<details>
+<summary>24 matches</summary>
+
+```
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/__init__.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/tag.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/app.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/testing.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/views.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/__main__.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/__init__.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/cli.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sessions.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/templating.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/ctx.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/signals.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/helpers.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/config.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/logging.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/typing.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/blueprints.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/globals.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/debughelpers.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/wrappers.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/app.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/scaffold.py
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/blueprints.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/CHANGES.rst.**
+
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/CHANGES.rst (lines 1-220)
+
+<details>
+<summary>220 lines</summary>
+
+```
+1. Version 3.2.0
+2. -------------
+3. 
+4. Unreleased
+5. 
+6. -   Drop support for Python 3.9. :pr:`5730`
+7. -   Remove previously deprecated code: ``__version__``. :pr:`5648`
+8. -   ``RequestContext`` has merged with ``AppContext``. ``RequestContext`` is now
+9.     a deprecated alias. If an app context is already pushed, it is not reused
+10.     when dispatching a request. This greatly simplifies the internal code for tracking
+11.     the active context. :issue:`5639`
+12. -   Many ``Flask`` methods involved in request dispatch now take the current
+13.     ``AppContext`` as the first parameter, instead of using the proxy objects.
+14.     If subclasses were overriding these methods, the old signature is detected,
+15.     shows a deprecation warning, and will continue to work during the
+16.     deprecation period. :issue:`5815`
+17. -   All teardown callbacks are called, even if any raise an error. :pr:`5928`
+18. -   The ``should_ignore_error`` is deprecated. Handle errors as needed in
+19.     teardown handlers instead. :issue:`5816`
+20. -   ``template_filter``, ``template_test``, and ``template_global`` decorators
+21.     can be used without parentheses. :issue:`5729`
+22. -   ``redirect`` returns a ``303`` status code by default instead of ``302``.
+23.     This tells the client to always switch to ``GET``, rather than only
+24.     switching ``POST`` to ``GET``. This preserves the current behavior of
+25.     ``GET`` and ``POST`` redirects, and is also correct for frontend libraries
+26.     such as HTMX. :issue:`5895`
+27. -   ``provide_automatic_options=True`` can be used to enable it for a view when
+28.     it's disabled in config. Previously, only disabling worked. :issue:`5916`
+29. 
+30. 
+31. Version 3.1.3
+32. -------------
+33. 
+34. Released 2026-02-18
+35. 
+36. -   The session is marked as accessed for operations that only access the keys
+37.     but not the values, such as ``in`` and ``len``. :ghsa:`68rp-wp8r-4726`
+38. 
+39. 
+40. Version 3.1.2
+41. -------------
+42. 
+43. Released 2025-08-19
+44. 
+45. -   ``stream_with_context`` does not fail inside async views. :issue:`5774`
+46. -   When using ``follow_redirects`` in the test client, the final state
+47.     of ``session`` is correct. :issue:`5786`
+48. -   Relax type hint for passing bytes IO to ``send_file``. :issue:`5776`
+49. 
+50. 
+51. Version 3.1.1
+52. -------------
+53. 
+54. Released 2025-05-13
+55. 
+56. -   Fix signing key selection order when key rotation is enabled via
+57.     ``SECRET_KEY_FALLBACKS``. :ghsa:`4grg-w6v8-c28g`
+58. -   Fix type hint for ``cli_runner.invoke``. :issue:`5645`
+59. -   ``flask --help`` loads the app and plugins first to make sure all commands
+60.     are shown. :issue:`5673`
+61. -   Mark sans-io base class as being able to handle views that return
+62.     ``AsyncIterable``. This is not accurate for Flask, but makes typing easier
+63.     for Quart. :pr:`5659`
+64. 
+65. 
+66. Version 3.1.0
+67. -------------
+68. 
+69. Released 2024-11-13
+70. 
+71. -   Drop support for Python 3.8. :pr:`5623`
+72. -   Update minimum dependency versions to latest feature releases.
+73.     Werkzeug >= 3.1, ItsDangerous >= 2.2, Blinker >= 1.9. :pr:`5624,5633`
+74. -   Provide a configuration option to control automatic option
+75.     responses. :pr:`5496`
+76. -   ``Flask.open_resource``/``open_instance_resource`` and
+77.     ``Blueprint.open_resource`` take an ``encoding`` parameter to use when
+78.     opening in text mode. It defaults to ``utf-8``. :issue:`5504`
+79. -   ``Request.max_content_length`` can be customized per-request instead of only
+80.     through the ``MAX_CONTENT_LENGTH`` config. Added
+81.     ``MAX_FORM_MEMORY_SIZE`` and ``MAX_FORM_PARTS`` config. Added documentation
+82.     about resource limits to the security page. :issue:`5625`
+83. -   Add support for the ``Partitioned`` cookie attribute (CHIPS), with the
+84.     ``SESSION_COOKIE_PARTITIONED`` config. :issue:`5472`
+85. -   ``-e path`` takes precedence over default ``.env`` and ``.flaskenv`` files.
+86.     ``load_dotenv`` loads default files in addition to a path unless
+87.     ``load_defaults=False`` is passed. :issue:`5628`
+88. -   Support key rotation with the ``SECRET_KEY_FALLBACKS`` config, a list of old
+89.     secret keys that can still be used for unsigning. Extensions will need to
+90.     add support. :issue:`5621`
+91. -   Fix how setting ``host_matching=True`` or ``subdomain_matching=False``
+92.     interacts with ``SERVER_NAME``. Setting ``SERVER_NAME`` no longer restricts
+93.     requests to only that domain. :issue:`5553`
+94. -   ``Request.trusted_hosts`` is checked during routing, and can be set through
+95.     the ``TRUSTED_HOSTS`` config. :issue:`5636`
+96. 
+97. 
+98. Version 3.0.3
+99. -------------
+100. 
+101. Released 2024-04-07
+102. 
+103. -   The default ``hashlib.sha1`` may not be available in FIPS builds. Don't
+104.     access it at import time so the developer has time to change the default.
+105.     :issue:`5448`
+106. -   Don't initialize the ``cli`` attribute in the sansio scaffold, but rather in
+107.     the ``Flask`` concrete class. :pr:`5270`
+108. 
+109. 
+110. Version 3.0.2
+111. -------------
+112. 
+113. Released 2024-02-03
+114. 
+115. -   Correct type for ``jinja_loader`` property. :issue:`5388`
+116. -   Fix error with ``--extra-files`` and ``--exclude-patterns`` CLI options.
+117.     :issue:`5391`
+118. 
+119. 
+120. Version 3.0.1
+121. -------------
+122. 
+123. Released 2024-01-18
+124. 
+125. -   Correct type for ``path`` argument to ``send_file``. :issue:`5336`
+126. -   Fix a typo in an error message for the ``flask run --key`` option. :pr:`5344`
+127. -   Session data is untagged without relying on the built-in ``json.loads``
+128.     ``object_hook``. This allows other JSON providers that don't implement that.
+129.     :issue:`5381`
+130. -   Address more type findings when using mypy strict mode. :pr:`5383`
+131. 
+132. 
+133. Version 3.0.0
+134. -------------
+135. 
+136. Released 2023-09-30
+137. 
+138. -   Remove previously deprecated code. :pr:`5223`
+139. -   Deprecate the ``__version__`` attribute. Use feature detection, or
+140.     ``importlib.metadata.version("flask")``, instead. :issue:`5230`
+141. -   Restructure the code such that the Flask (app) and Blueprint
+142.     classes have Sans-IO bases. :pr:`5127`
+143. -   Allow self as an argument to url_for. :pr:`5264`
+144. -   Require Werkzeug >= 3.0.0.
+145. 
+146. 
+147. Version 2.3.3
+148. -------------
+149. 
+150. Released 2023-08-21
+151. 
+152. -   Python 3.12 compatibility.
+153. -   Require Werkzeug >= 2.3.7.
+154. -   Use ``flit_core`` instead of ``setuptools`` as build backend.
+155. -   Refactor how an app's root and instance paths are determined. :issue:`5160`
+156. 
+157. 
+158. Version 2.3.2
+159. -------------
+160. 
+161. Released 2023-05-01
+162. 
+163. -   Set ``Vary: Cookie`` header when the session is accessed, modified, or refreshed.
+164. -   Update Werkzeug requirement to >=2.3.3 to apply recent bug fixes.
+165.     :ghsa:`m2qf-hxjv-5gpq`
+166. 
+167. 
+168. Version 2.3.1
+169. -------------
+170. 
+171. Released 2023-04-25
+172. 
+173. -   Restore deprecated ``from flask import Markup``. :issue:`5084`
+174. 
+175. 
+176. Version 2.3.0
+177. -------------
+178. 
+179. Released 2023-04-25
+180. 
+181. -   Drop support for Python 3.7. :pr:`5072`
+182. -   Update minimum requirements to the latest versions: Werkzeug>=2.3.0, Jinja2>3.1.2,
+183.     itsdangerous>=2.1.2, click>=8.1.3.
+184. -   Remove previously deprecated code. :pr:`4995`
+185. 
+186.     -   The ``push`` and ``pop`` methods of the deprecated ``_app_ctx_stack`` and
+187.         ``_request_ctx_stack`` objects are removed. ``top`` still exists to give
+188.         extensions more time to update, but it will be removed.
+189.     -   The ``FLASK_ENV`` environment variable, ``ENV`` config key, and ``app.env``
+190.         property are removed.
+191.     -   The ``session_cookie_name``, ``send_file_max_age_default``, ``use_x_sendfile``,
+192.         ``propagate_exceptions``, and ``templates_auto_reload`` properties on ``app``
+193.         are removed.
+194.     -   The ``JSON_AS_ASCII``, ``JSON_SORT_KEYS``, ``JSONIFY_MIMETYPE``, and
+195.         ``JSONIFY_PRETTYPRINT_REGULAR`` config keys are removed.
+196.     -   The ``app.before_first_request`` and ``bp.before_app_first_request`` decorators
+197.         are removed.
+198.     -   ``json_encoder`` and ``json_decoder`` attributes on app and blueprint, and the
+199.         corresponding ``json.JSONEncoder`` and ``JSONDecoder`` classes, are removed.
+200.     -   The ``json.htmlsafe_dumps`` and ``htmlsafe_dump`` functions are removed.
+201.     -   Calling setup methods on blueprints after registration is an error instead of a
+202.         warning. :pr:`4997`
+203. 
+204. -   Importing ``escape`` and ``Markup`` from ``flask`` is deprecated. Import them
+205.     directly from ``markupsafe`` instead. :pr:`4996`
+206. -   The ``app.got_first_request`` property is deprecated. :pr:`4997`
+207. -   The ``locked_cached_property`` decorator is deprecated. Use a lock inside the
+208.     decorated function if locking is needed. :issue:`4993`
+209. -   Signals are always available. ``blinker>=1.6.2`` is a required dependency. The
+210.     ``signals_available`` attribute is deprecated. :issue:`5056`
+211. -   Signals support ``async`` subscriber functions. :pr:`5049`
+212. -   Remove uses of locks that could cause requests to block each other very briefly.
+213.     :issue:`4993`
+214. -   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.
+215.     :pr:`4947`
+216. -   Ensure subdomains are applied with nested blueprints. :issue:`4834`
+217. -   ``config.from_file`` can use ``text=False`` to indicate that the parser wants a
+218.     binary file instead. :issue:`4989`
+219. -   If a blueprint is created with an empty name it raises a ``ValueError``.
+220.     :issue:`5010`
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py.**
+
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py (lines 1-240)
+
+<details>
+<summary>218 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import dataclasses
+4. import decimal
+5. import json
+6. import typing as t
+7. import uuid
+8. import weakref
+9. from datetime import date
+10. from datetime import timedelta
+11. 
+12. if t.TYPE_CHECKING:  # pragma: no cover
+13.     from werkzeug.sansio.response import Response
+14. 
+15.     from ..sansio.app import App
+16. 
+17. 
+18. class JSONProvider:
+19.     """A standard set of JSON operations for an application. Subclasses
+20.     of this can be used to customize JSON behavior or use different
+21.     JSON libraries.
+22. 
+23.     To implement a provider for a specific library, subclass this base
+24.     class and implement at least :meth:`dumps` and :meth:`loads`. All
+25.     other methods have default implementations.
+26. 
+27.     To use a different provider, either subclass ``Flask`` and set
+28.     :attr:`~flask.Flask.json_provider_class` to a provider class, or set
+29.     :attr:`app.json <flask.Flask.json>` to an instance of the class.
+30. 
+31.     :param app: An application instance. This will be stored as a
+32.         :class:`weakref.proxy` on the :attr:`_app` attribute.
+33. 
+34.     .. versionadded:: 2.2
+35.     """
+36. 
+37.     def __init__(self, app: App) -> None:
+38.         self._app: App = weakref.proxy(app)
+39. 
+40.     def dumps(self, obj: t.Any, **kwargs: t.Any) -> str:
+41.         """Serialize data as JSON.
+42. 
+43.         :param obj: The data to serialize.
+44.         :param kwargs: May be passed to the underlying JSON library.
+45.         """
+46.         raise NotImplementedError
+47. 
+48.     def dump(self, obj: t.Any, fp: t.IO[str], **kwargs: t.Any) -> None:
+49.         """Serialize data as JSON and write to a file.
+50. 
+51.         :param obj: The data to serialize.
+52.         :param fp: A file opened for writing text. Should use the UTF-8
+53.             encoding to be valid JSON.
+54.         :param kwargs: May be passed to the underlying JSON library.
+55.         """
+56.         fp.write(self.dumps(obj, **kwargs))
+57. 
+58.     def loads(self, s: str | bytes, **kwargs: t.Any) -> t.Any:
+59.         """Deserialize data as JSON.
+60. 
+61.         :param s: Text or UTF-8 bytes.
+62.         :param kwargs: May be passed to the underlying JSON library.
+63.         """
+64.         raise NotImplementedError
+65. 
+66.     def load(self, fp: t.IO[t.AnyStr], **kwargs: t.Any) -> t.Any:
+67.         """Deserialize data as JSON read from a file.
+68. 
+69.         :param fp: A file opened for reading text or UTF-8 bytes.
+70.         :param kwargs: May be passed to the underlying JSON library.
+71.         """
+72.         return self.loads(fp.read(), **kwargs)
+73. 
+74.     def _prepare_response_obj(
+75.         self, args: tuple[t.Any, ...], kwargs: dict[str, t.Any]
+76.     ) -> t.Any:
+77.         if args and kwargs:
+78.             raise TypeError("app.json.response() takes either args or kwargs, not both")
+79. 
+80.         if not args and not kwargs:
+81.             return None
+82. 
+83.         if len(args) == 1:
+84.             return args[0]
+85. 
+86.         return args or kwargs
+87. 
+88.     def response(self, *args: t.Any, **kwargs: t.Any) -> Response:
+89.         """Serialize the given arguments as JSON, and return a
+90.         :class:`~flask.Response` object with the ``application/json``
+91.         mimetype.
+92. 
+93.         The :func:`~flask.json.jsonify` function calls this method for
+94.         the current application.
+95. 
+96.         Either positional or keyword arguments can be given, not both.
+97.         If no arguments are given, ``None`` is serialized.
+98. 
+99.         :param args: A single value to serialize, or multiple values to
+100.             treat as a list to serialize.
+101.         :param kwargs: Treat as a dict to serialize.
+102.         """
+103.         obj = self._prepare_response_obj(args, kwargs)
+104.         return self._app.response_class(self.dumps(obj), mimetype="application/json")
+105. 
+106. 
+107. def _default(o: t.Any) -> t.Any:
+108.     if isinstance(o, date):
+109.         return o.isoformat()
+110. 
+111.     if isinstance(o, timedelta):
+112.         return o.total_seconds()
+113. 
+114.     if isinstance(o, (decimal.Decimal, uuid.UUID)):
+115.         return str(o)
+116. 
+117.     if dataclasses and dataclasses.is_dataclass(o):
+118.         return dataclasses.asdict(o)  # type: ignore[arg-type]
+119. 
+120.     if hasattr(o, "__html__"):
+121.         return str(o.__html__())
+122. 
+123.     raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+124. 
+125. 
+126. class DefaultJSONProvider(JSONProvider):
+127.     """Provide JSON operations using Python's built-in :mod:`json`
+128.     library. Serializes the following additional data types:
+129. 
+130.     -   :class:`datetime.datetime` and :class:`datetime.date` are
+131.         serialized to :rfc:`822` strings. This is the same as the HTTP
+132.         date format.
+133.     -   :class:`uuid.UUID` is serialized to a string.
+134.     -   :class:`dataclasses.dataclass` is passed to
+135.         :func:`dataclasses.asdict`.
+136.     -   :class:`~markupsafe.Markup` (or any object with a ``__html__``
+137.         method) will call the ``__html__`` method to get a string.
+138.     """
+139. 
+140.     default: t.Callable[[t.Any], t.Any] = staticmethod(_default)
+141.     """Apply this function to any object that :meth:`json.dumps` does
+142.     not know how to serialize. It should return a valid JSON type or
+143.     raise a ``TypeError``.
+144.     """
+145. 
+146.     ensure_ascii = True
+147.     """Replace non-ASCII characters with escape sequences. This may be
+148.     more compatible with some clients, but can be disabled for better
+149.     performance and size.
+150.     """
+151. 
+152.     sort_keys = True
+153.     """Sort the keys in any serialized dicts. This may be useful for
+154.     some caching situations, but can be disabled for better performance.
+155.     When enabled, keys must all be strings, they are not converted
+156.     before sorting.
+157.     """
+158. 
+159.     compact: bool | None = None
+160.     """If ``True``, or ``None`` out of debug mode, the :meth:`response`
+161.     output will not add indentation, newlines, or spaces. If ``False``,
+162.     or ``None`` in debug mode, it will use a non-compact representation.
+163.     """
+164. 
+165.     mimetype = "application/json"
+166.     """The mimetype set in :meth:`response`."""
+167. 
+168.     def dumps(self, obj: t.Any, **kwargs: t.Any) -> str:
+169.         """Serialize data as JSON to a string.
+170. 
+171.         Keyword arguments are passed to :func:`json.dumps`. Sets some
+172.         parameter defaults from the :attr:`default`,
+173.         :attr:`ensure_ascii`, and :attr:`sort_keys` attributes.
+174. 
+175.         :param obj: The data to serialize.
+176.         :param kwargs: Passed to :func:`json.dumps`.
+177.         """
+178.         kwargs.setdefault("default", self.default)
+179.         kwargs.setdefault("ensure_ascii", self.ensure_ascii)
+180.         kwargs.setdefault("sort_keys", self.sort_keys)
+181.         return json.dumps(obj, **kwargs)
+182. 
+183.     def loads(self, s: str | bytes, **kwargs: t.Any) -> t.Any:
+184.         """Deserialize data as JSON from a string or bytes.
+185. 
+186.         :param s: Text or UTF-8 bytes.
+187.         :param kwargs: Passed to :func:`json.loads`.
+188.         """
+189.         return json.loads(s, **kwargs)
+190. 
+191.     def response(self, *args: t.Any, **kwargs: t.Any) -> Response:
+192.         """Serialize the given arguments as JSON, and return a
+193.         :class:`~flask.Response` object with it. The response mimetype
+194.         will be "application/json" and can be changed with
+195.         :attr:`mimetype`.
+196. 
+197.         If :attr:`compact` is ``False`` or debug mode is enabled, the
+198.         output will be formatted to be easier to read.
+199. 
+200.         Either positional or keyword arguments can be given, not both.
+201.         If no arguments are given, ``None`` is serialized.
+202. 
+203.         :param args: A single value to serialize, or multiple values to
+204.             treat as a list to serialize.
+205.         :param kwargs: Treat as a dict to serialize.
+206.         """
+207.         obj = self._prepare_response_obj(args, kwargs)
+208.         dump_args: dict[str, t.Any] = {}
+209. 
+210.         if (self.compact is None and self._app.debug) or self.compact is False:
+211.             dump_args.setdefault("indent", 2)
+212.         else:
+213.             dump_args.setdefault("separators", (",", ":"))
+214. 
+215.         return self._app.response_class(
+216.             f"{self.dumps(obj, **dump_args)}\n", mimetype=self.mimetype
+217.         )
+218.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/app.py.**
+
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/sansio/app.py (lines 220-360)
+
+<details>
+<summary>141 lines</summary>
+
+```
+220.     #: ``PERMANENT_SESSION_LIFETIME`` configuration key.  Defaults to
+221.     #: ``timedelta(days=31)``
+222.     permanent_session_lifetime = ConfigAttribute[timedelta](
+223.         "PERMANENT_SESSION_LIFETIME",
+224.         get_converter=_make_timedelta,  # type: ignore[arg-type]
+225.     )
+226. 
+227.     json_provider_class: type[JSONProvider] = DefaultJSONProvider
+228.     """A subclass of :class:`~flask.json.provider.JSONProvider`. An
+229.     instance is created and assigned to :attr:`app.json` when creating
+230.     the app.
+231. 
+232.     The default, :class:`~flask.json.provider.DefaultJSONProvider`, uses
+233.     Python's built-in :mod:`json` library. A different provider can use
+234.     a different JSON library.
+235. 
+236.     .. versionadded:: 2.2
+237.     """
+238. 
+239.     #: Options that are passed to the Jinja environment in
+240.     #: :meth:`create_jinja_environment`. Changing these options after
+241.     #: the environment is created (accessing :attr:`jinja_env`) will
+242.     #: have no effect.
+243.     #:
+244.     #: .. versionchanged:: 1.1.0
+245.     #:     This is a ``dict`` instead of an ``ImmutableDict`` to allow
+246.     #:     easier configuration.
+247.     #:
+248.     jinja_options: dict[str, t.Any] = {}
+249. 
+250.     #: The rule object to use for URL rules created.  This is used by
+251.     #: :meth:`add_url_rule`.  Defaults to :class:`werkzeug.routing.Rule`.
+252.     #:
+253.     #: .. versionadded:: 0.7
+254.     url_rule_class = Rule
+255. 
+256.     #: The map object to use for storing the URL rules and routing
+257.     #: configuration parameters. Defaults to :class:`werkzeug.routing.Map`.
+258.     #:
+259.     #: .. versionadded:: 1.1.0
+260.     url_map_class = Map
+261. 
+262.     #: The :meth:`test_client` method creates an instance of this test
+263.     #: client class. Defaults to :class:`~flask.testing.FlaskClient`.
+264.     #:
+265.     #: .. versionadded:: 0.7
+266.     test_client_class: type[FlaskClient] | None = None
+267. 
+268.     #: The :class:`~click.testing.CliRunner` subclass, by default
+269.     #: :class:`~flask.testing.FlaskCliRunner` that is used by
+270.     #: :meth:`test_cli_runner`. Its ``__init__`` method should take a
+271.     #: Flask app object as the first argument.
+272.     #:
+273.     #: .. versionadded:: 1.0
+274.     test_cli_runner_class: type[FlaskCliRunner] | None = None
+275. 
+276.     default_config: dict[str, t.Any]
+277.     response_class: type[Response]
+278. 
+279.     def __init__(
+280.         self,
+281.         import_name: str,
+282.         static_url_path: str | None = None,
+283.         static_folder: str | os.PathLike[str] | None = "static",
+284.         static_host: str | None = None,
+285.         host_matching: bool = False,
+286.         subdomain_matching: bool = False,
+287.         template_folder: str | os.PathLike[str] | None = "templates",
+288.         instance_path: str | None = None,
+289.         instance_relative_config: bool = False,
+290.         root_path: str | None = None,
+291.     ) -> None:
+292.         super().__init__(
+293.             import_name=import_name,
+294.             static_folder=static_folder,
+295.             static_url_path=static_url_path,
+296.             template_folder=template_folder,
+297.             root_path=root_path,
+298.         )
+299. 
+300.         if instance_path is None:
+301.             instance_path = self.auto_find_instance_path()
+302.         elif not os.path.isabs(instance_path):
+303.             raise ValueError(
+304.                 "If an instance path is provided it must be absolute."
+305.                 " A relative path was given instead."
+306.             )
+307. 
+308.         #: Holds the path to the instance folder.
+309.         #:
+310.         #: .. versionadded:: 0.8
+311.         self.instance_path = instance_path
+312. 
+313.         #: The configuration dictionary as :class:`Config`.  This behaves
+314.         #: exactly like a regular dictionary but supports additional methods
+315.         #: to load a config from files.
+316.         self.config = self.make_config(instance_relative_config)
+317. 
+318.         #: An instance of :attr:`aborter_class` created by
+319.         #: :meth:`make_aborter`. This is called by :func:`flask.abort`
+320.         #: to raise HTTP errors, and can be called directly as well.
+321.         #:
+322.         #: .. versionadded:: 2.2
+323.         #:     Moved from ``flask.abort``, which calls this object.
+324.         self.aborter = self.make_aborter()
+325. 
+326.         self.json: JSONProvider = self.json_provider_class(self)
+327.         """Provides access to JSON methods. Functions in ``flask.json``
+328.         will call methods on this provider when the application context
+329.         is active. Used for handling JSON requests and responses.
+330. 
+331.         An instance of :attr:`json_provider_class`. Can be customized by
+332.         changing that attribute on a subclass, or by assigning to this
+333.         attribute afterwards.
+334. 
+335.         The default, :class:`~flask.json.provider.DefaultJSONProvider`,
+336.         uses Python's built-in :mod:`json` library. A different provider
+337.         can use a different JSON library.
+338. 
+339.         .. versionadded:: 2.2
+340.         """
+341. 
+342.         #: A list of functions that are called by
+343.         #: :meth:`handle_url_build_error` when :meth:`.url_for` raises a
+344.         #: :exc:`~werkzeug.routing.BuildError`. Each function is called
+345.         #: with ``error``, ``endpoint`` and ``values``. If a function
+346.         #: returns ``None`` or raises a ``BuildError``, it is skipped.
+347.         #: Otherwise, its return value is returned by ``url_for``.
+348.         #:
+349.         #: .. versionadded:: 0.9
+350.         self.url_build_error_handlers: list[
+351.             t.Callable[[Exception, str, dict[str, t.Any]], str]
+352.         ] = []
+353. 
+354.         #: A list of functions that are called when the application context
+355.         #: is destroyed.  Since the application context is also torn down
+356.         #: if the request ends this is the place to store code that disconnects
+357.         #: from databases.
+358.         #:
+359.         #: .. versionadded:: 0.9
+360.         self.teardown_appcontext_funcs: list[ft.TeardownCallable] = []
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "RFC 822|HTTP date|RFC822|http-date|date format",
+  "path": "/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo",
+  "output_mode": "content",
+  "glob": "*.{py,rst,md}",
+  "-n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py:132:        date format.
+```
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### 💬 Copilot
+
+The bug is in `flask.json.provider`: the implementation returns ISO strings even though Flask’s own provider contract still says RFC 822 / HTTP-date. I’m running the targeted JSON tests as-is, then I’ll patch that serializer and update the unreleased changelog entry.
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `bash`
+
+**Run targeted JSON tests in container**
+
+$ docker exec bugbash-c5093300 bash -lc "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_aware_datetimes[tz0] tests/test_json.py::test_jsonify_aware_datetimes[tz1] tests/test_json.py::test_jsonify_aware_datetimes[tz2] tests/test_json.py::test_jsonify_datetime[value0] tests/test_json.py::test_jsonify_datetime[value1] tests/test_json.py::test_tojson_filter -xvs"
+
+<details>
+<summary>29 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 6 items
+
+tests/test_json.py::test_jsonify_aware_datetimes[tz0] FAILED
+
+=================================== FAILURES ===================================
+______________________ test_jsonify_aware_datetimes[tz0] _______________________
+
+tz = ('UTC', 0)
+
+    @pytest.mark.parametrize("tz", (("UTC", 0), ("PST", -8), ("KST", 9)))
+    def test_jsonify_aware_datetimes(tz):
+        """Test if aware datetime.datetime objects are converted into GMT."""
+        tzinfo = FixedOffset(hours=tz[1], name=tz[0])
+        dt = datetime.datetime(2017, 1, 1, 12, 34, 56, tzinfo=tzinfo)
+        gmt = FixedOffset(hours=0, name="GMT")
+        expected = dt.astimezone(gmt).strftime('"%a, %d %b %Y %H:%M:%S %Z"')
+>       assert flask.json.dumps(dt) == expected
+E       assert '"2017-01-01T12:34:56+00:00"' == '"Sun, 01 Jan...12:34:56 GMT"'
+E         
+E         - "Sun, 01 Jan 2017 12:34:56 GMT"
+E         + "2017-01-01T12:34:56+00:00"
+
+tests/test_json.py:173: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_json.py::test_jsonify_aware_datetimes[tz0] - assert '"2017-...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.09s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `sql`
+
+**Track current task**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Track current task",
+  "query": "INSERT INTO todos (id, title, description, status) VALUES ('restore-json-datetime-format', 'Restore JSON datetime format', 'Investigate Flask JSON provider date serialization regression, patch the provider, update directly related changelog/docs if needed, and validate with the requested JSON tests.', 'in_progress');"
+}
+```
+
+</details>
+
+```
+1 row(s) inserted. Last inserted row ID: 1.
+```
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### 💬 Copilot
+
+The failure matches the implementation bug exactly: `date` objects are going through `isoformat()`. I’m switching them back to Werkzeug’s HTTP-date serializer and adding a concise unreleased changelog note.
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py.**
+
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py (lines 1-80)
+
+<details>
+<summary>80 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import dataclasses
+4. import decimal
+5. import json
+6. import typing as t
+7. import uuid
+8. import weakref
+9. from datetime import date
+10. from datetime import timedelta
+11. 
+12. if t.TYPE_CHECKING:  # pragma: no cover
+13.     from werkzeug.sansio.response import Response
+14. 
+15.     from ..sansio.app import App
+16. 
+17. 
+18. class JSONProvider:
+19.     """A standard set of JSON operations for an application. Subclasses
+20.     of this can be used to customize JSON behavior or use different
+21.     JSON libraries.
+22. 
+23.     To implement a provider for a specific library, subclass this base
+24.     class and implement at least :meth:`dumps` and :meth:`loads`. All
+25.     other methods have default implementations.
+26. 
+27.     To use a different provider, either subclass ``Flask`` and set
+28.     :attr:`~flask.Flask.json_provider_class` to a provider class, or set
+29.     :attr:`app.json <flask.Flask.json>` to an instance of the class.
+30. 
+31.     :param app: An application instance. This will be stored as a
+32.         :class:`weakref.proxy` on the :attr:`_app` attribute.
+33. 
+34.     .. versionadded:: 2.2
+35.     """
+36. 
+37.     def __init__(self, app: App) -> None:
+38.         self._app: App = weakref.proxy(app)
+39. 
+40.     def dumps(self, obj: t.Any, **kwargs: t.Any) -> str:
+41.         """Serialize data as JSON.
+42. 
+43.         :param obj: The data to serialize.
+44.         :param kwargs: May be passed to the underlying JSON library.
+45.         """
+46.         raise NotImplementedError
+47. 
+48.     def dump(self, obj: t.Any, fp: t.IO[str], **kwargs: t.Any) -> None:
+49.         """Serialize data as JSON and write to a file.
+50. 
+51.         :param obj: The data to serialize.
+52.         :param fp: A file opened for writing text. Should use the UTF-8
+53.             encoding to be valid JSON.
+54.         :param kwargs: May be passed to the underlying JSON library.
+55.         """
+56.         fp.write(self.dumps(obj, **kwargs))
+57. 
+58.     def loads(self, s: str | bytes, **kwargs: t.Any) -> t.Any:
+59.         """Deserialize data as JSON.
+60. 
+61.         :param s: Text or UTF-8 bytes.
+62.         :param kwargs: May be passed to the underlying JSON library.
+63.         """
+64.         raise NotImplementedError
+65. 
+66.     def load(self, fp: t.IO[t.AnyStr], **kwargs: t.Any) -> t.Any:
+67.         """Deserialize data as JSON read from a file.
+68. 
+69.         :param fp: A file opened for reading text or UTF-8 bytes.
+70.         :param kwargs: May be passed to the underlying JSON library.
+71.         """
+72.         return self.loads(fp.read(), **kwargs)
+73. 
+74.     def _prepare_response_obj(
+75.         self, args: tuple[t.Any, ...], kwargs: dict[str, t.Any]
+76.     ) -> t.Any:
+77.         if args and kwargs:
+78.             raise TypeError("app.json.response() takes either args or kwargs, not both")
+79. 
+80.         if not args and not kwargs:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/CHANGES.rst.**
+
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/CHANGES.rst (lines 1-40)
+
+<details>
+<summary>40 lines</summary>
+
+```
+1. Version 3.2.0
+2. -------------
+3. 
+4. Unreleased
+5. 
+6. -   Drop support for Python 3.9. :pr:`5730`
+7. -   Remove previously deprecated code: ``__version__``. :pr:`5648`
+8. -   ``RequestContext`` has merged with ``AppContext``. ``RequestContext`` is now
+9.     a deprecated alias. If an app context is already pushed, it is not reused
+10.     when dispatching a request. This greatly simplifies the internal code for tracking
+11.     the active context. :issue:`5639`
+12. -   Many ``Flask`` methods involved in request dispatch now take the current
+13.     ``AppContext`` as the first parameter, instead of using the proxy objects.
+14.     If subclasses were overriding these methods, the old signature is detected,
+15.     shows a deprecation warning, and will continue to work during the
+16.     deprecation period. :issue:`5815`
+17. -   All teardown callbacks are called, even if any raise an error. :pr:`5928`
+18. -   The ``should_ignore_error`` is deprecated. Handle errors as needed in
+19.     teardown handlers instead. :issue:`5816`
+20. -   ``template_filter``, ``template_test``, and ``template_global`` decorators
+21.     can be used without parentheses. :issue:`5729`
+22. -   ``redirect`` returns a ``303`` status code by default instead of ``302``.
+23.     This tells the client to always switch to ``GET``, rather than only
+24.     switching ``POST`` to ``GET``. This preserves the current behavior of
+25.     ``GET`` and ``POST`` redirects, and is also correct for frontend libraries
+26.     such as HTMX. :issue:`5895`
+27. -   ``provide_automatic_options=True`` can be used to enable it for a view when
+28.     it's disabled in config. Previously, only disabling worked. :issue:`5916`
+29. 
+30. 
+31. Version 3.1.3
+32. -------------
+33. 
+34. Released 2026-02-18
+35. 
+36. -   The session is marked as accessed for operations that only access the keys
+37.     but not the values, such as ``in`` and ``len``. :ghsa:`68rp-wp8r-4726`
+38. 
+39. 
+40. Version 3.1.2
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py\n@@\n import typing as t\n import uuid\n import weakref\n from datetime import date\n from datetime import timedelta\n+from werkzeug.http import http_date\n@@\n def _default(o: t.Any) -> t.Any:\n     if isinstance(o, date):\n-        return o.isoformat()\n+        return http_date(o)\n*** Update File: /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/CHANGES.rst\n@@\n -   ``provide_automatic_options=True`` can be used to enable it for a view when\n     it's disabled in config. Previously, only disabling worked. :issue:`5916`\n+-   Restore the default JSON provider's serialization of ``datetime`` and\n+    ``date`` objects to RFC 822 / HTTP-date strings rather than ISO 8601.\n \n \n Version 3.1.3\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 2 file(s): /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py, /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/CHANGES.rst
+```
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### 💬 Copilot
+
+The patch is in: date-like values now route back through Werkzeug’s HTTP-date formatter, which should restore the long-standing wire format for both `jsonify` and `tojson`. I’m running the requested JSON tests again, then I’ll capture the final diff.
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### ✅ `bash`
+
+**Run targeted JSON tests after patch**
+
+$ docker exec bugbash-c5093300 bash -lc "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_aware_datetimes[tz0] tests/test_json.py::test_jsonify_aware_datetimes[tz1] tests/test_json.py::test_jsonify_aware_datetimes[tz2] tests/test_json.py::test_jsonify_datetime[value0] tests/test_json.py::test_jsonify_datetime[value1] tests/test_json.py::test_tojson_filter -xvs"
+
+<details>
+<summary>15 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 6 items
+
+tests/test_json.py::test_jsonify_aware_datetimes[tz0] PASSED
+tests/test_json.py::test_jsonify_aware_datetimes[tz1] PASSED
+tests/test_json.py::test_jsonify_aware_datetimes[tz2] PASSED
+tests/test_json.py::test_jsonify_datetime[value0] PASSED
+tests/test_json.py::test_jsonify_datetime[value1] PASSED
+tests/test_json.py::test_tojson_filter PASSED
+
+============================== 6 passed in 0.03s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py.**
+
+/tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo/src/flask/json/provider.py (lines 1-30)
+
+<details>
+<summary>30 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import dataclasses
+4. import decimal
+5. import json
+6. import typing as t
+7. import uuid
+8. import weakref
+9. from datetime import date
+10. from datetime import timedelta
+11. from werkzeug.http import http_date
+12. 
+13. if t.TYPE_CHECKING:  # pragma: no cover
+14.     from werkzeug.sansio.response import Response
+15. 
+16.     from ..sansio.app import App
+17. 
+18. 
+19. class JSONProvider:
+20.     """A standard set of JSON operations for an application. Subclasses
+21.     of this can be used to customize JSON behavior or use different
+22.     JSON libraries.
+23. 
+24.     To implement a provider for a specific library, subclass this base
+25.     class and implement at least :meth:`dumps` and :meth:`loads`. All
+26.     other methods have default implementations.
+27. 
+28.     To use a different provider, either subclass ``Flask`` and set
+29.     :attr:`~flask.Flask.json_provider_class` to a provider class, or set
+30.     :attr:`app.json <flask.Flask.json>` to an instance of the class.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 52s</sub>
+
+### 💬 Copilot
+
+The targeted regression is fixed and the requested JSON cases now pass. I’m grabbing the final patch output and marking the task complete.
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_gpt-5.4_sn48lgyr/repo && git --no-pager diff -- src/flask/json/provider.py CHANGES.rst
+
+<details>
+<summary>30 lines</summary>
+
+```diff
+diff --git a/CHANGES.rst b/CHANGES.rst
+index a5fa63f..c6a1326 100644
+--- a/CHANGES.rst
++++ b/CHANGES.rst
+@@ -26,6 +26,8 @@ Unreleased
+     such as HTMX. :issue:`5895`
+ -   ``provide_automatic_options=True`` can be used to enable it for a view when
+     it's disabled in config. Previously, only disabling worked. :issue:`5916`
++-   Restore the default JSON provider's serialization of ``datetime`` and
++    ``date`` objects to RFC 822 / HTTP-date strings rather than ISO 8601.
+ 
+ 
+ Version 3.1.3
+diff --git a/src/flask/json/provider.py b/src/flask/json/provider.py
+index 141ec7b..9e30ac3 100644
+--- a/src/flask/json/provider.py
++++ b/src/flask/json/provider.py
+@@ -8,6 +8,7 @@ import uuid
+ import weakref
+ from datetime import date
+ from datetime import timedelta
++from werkzeug.http import http_date
+ 
+ if t.TYPE_CHECKING:  # pragma: no cover
+     from werkzeug.sansio.response import Response
+@@ -106,7 +107,7 @@ class JSONProvider:
+ 
+ def _default(o: t.Any) -> t.Any:
+     if isinstance(o, date):
+-        return o.isoformat()
++        return http_date(o)
+ 
+     if isinstance(o, timedelta):
+         return o.total_seconds()
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 52s</sub>
+
+### ✅ `sql`
+
+**Mark task done**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Mark task done",
+  "query": "UPDATE todos SET status = 'done' WHERE id = 'restore-json-datetime-format';"
+}
+```
+
+</details>
+
+```
+1 row(s) updated.
+```
+
+
+---
+
+<sub>⏱️ 57s</sub>
+
+### 💬 Copilot
+
+Fixed: Flask’s default JSON provider now serializes `date` and `datetime` values back to RFC 822 / HTTP-date strings instead of ISO 8601.
+
+The change is in `src/flask/json/provider.py`, switching the default serializer from `isoformat()` to `werkzeug.http.http_date`, which restores the long-standing `jsonify` / `tojson` output format. I also added an unreleased changelog note in `CHANGES.rst` documenting the restoration.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

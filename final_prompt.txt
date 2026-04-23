@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/flask
+- Local repo: /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_claude-sonnet-4.6_2arv_luo/repo  (read & edit files here)
+- Docker container: bugbash-22f6baf2  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Date/time values in JSON responses have changed format after upgrading
+
+Hi, I just upgraded Flask to the latest version and noticed that all the dates coming back from my API endpoints look completely different now.
+
+I have a bunch of endpoints that return dates and timestamps using `jsonify`, and my frontend JavaScript has been parsing those dates fine for months. After the upgrade, the frontend date parsing is totally broken. The dates used to come back in a human-readable format with the day of the week and month name (like you'd see in HTTP headers), but now they're coming back in that ISO format with dashes and a T in the middle.
+
+This is breaking my whole app because my frontend code expects the old format and my date-picker components can't parse the new strings. I also have some downstream services that consume these JSON responses and they're all throwing parsing errors now.
+
+I'm not sure what happened — maybe a dependency got updated? Or maybe there was some change in how Python handles dates internally? I'm running Python 3.12 on Ubuntu if that matters.
+
+I tried rolling back some of my other packages but nothing helped except downgrading Flask itself.
+
+Is this an intentional change? If so, it would be great to have it mentioned in the changelog or at least have a way to opt into the old behavior. This is a pretty big breaking change for anyone relying on the date format in API responses.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-22f6baf2 bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_claude-sonnet-4.6_2arv_luo/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-22f6baf2 bash -c "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_aware_datetimes[tz0] tests/test_json.py::test_jsonify_aware_datetimes[tz1] tests/test_json.py::test_jsonify_aware_datetimes[tz2] tests/test_json.py::test_jsonify_datetime[value0] tests/test_json.py::test_jsonify_datetime[value1] tests/test_json.py::test_tojson_filter -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_claude-sonnet-4.6_2arv_luo/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_claude-sonnet-4.6_2arv_luo/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-22f6baf2 bash -c "cd /repo && python3 -m pytest tests/test_json.py::test_jsonify_aware_datetimes[tz0] tests/test_json.py::test_jsonify_aware_datetimes[tz1] tests/test_json.py::test_jsonify_aware_datetimes[tz2] tests/test_json.py::test_jsonify_datetime[value0] tests/test_json.py::test_jsonify_datetime[value1] tests/test_json.py::test_tojson_filter -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__flask__task-result-envelope__data-handling__7a2e5015_claude-sonnet-4.6_2arv_luo/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

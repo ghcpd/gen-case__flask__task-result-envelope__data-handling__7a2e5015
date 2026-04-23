@@ -9,6 +9,8 @@ import weakref
 from datetime import date
 from datetime import timedelta
 
+from werkzeug.http import http_date
+
 if t.TYPE_CHECKING:  # pragma: no cover
     from werkzeug.sansio.response import Response
 
@@ -106,7 +108,7 @@ class JSONProvider:
 
 def _default(o: t.Any) -> t.Any:
     if isinstance(o, date):
-        return o.isoformat()
+        return http_date(o)
 
     if isinstance(o, timedelta):
         return o.total_seconds()
